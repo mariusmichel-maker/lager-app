@@ -77,6 +77,8 @@ footer{position:fixed;left:0;right:0;bottom:0;padding:12px 16px;background:#fff;
 .lbl{margin-top:18px;font-weight:700;font-size:20px}
 .wahl button{height:58px;padding:0 16px;margin:8px 8px 0 0;font-size:20px;font-weight:400;background:#eee;border:2px solid #bbb}
 .wahl button.an{background:#1565c0;color:#fff;border-color:#1565c0;font-weight:700}
+.wahl button.mehr{background:#fff;border:2px dashed #1565c0;color:#1565c0;font-weight:700}
+.wahl .wmehr{border-left:4px solid #90caf9;padding-left:8px;margin-top:4px}
 .wahl.kat button{width:23.5%;height:72px;margin:8px 2% 0 0;padding:0;font-size:19px}
 .wahl.kat button:last-child{margin-right:0}
 .ti{display:block;width:100%;height:60px;font-size:22px;padding:0 12px;margin-top:10px;border:3px solid #555;border-radius:10px;-webkit-appearance:none}
@@ -86,12 +88,42 @@ footer{position:fixed;left:0;right:0;bottom:0;padding:12px 16px;background:#fff;
 .gc{border-top:1px solid #ddd;padding:10px 0;overflow:hidden}
 .gc button{float:right;height:52px;padding:0 16px;margin-left:10px;font-size:18px}
 .gc .code{font-size:20px}
+/* 1.2.0: X oben rechts (eins fuer alle Fenster), Codes-Fenster, eigene Tastatur */
+.xzu{position:fixed;top:10px;right:10px;z-index:20;width:68px;height:68px;border-radius:34px;padding:0;
+  background:#111;color:#fff;font-size:34px;line-height:68px;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.pnl h2{padding-right:60px}
+.scan .tb{width:80px;background:#fff;color:#111;border:4px solid var(--m);font-size:34px}
+.scan .tb.an{background:var(--m);color:#fff}
+.suche{display:-webkit-flex;display:flex;margin-top:12px}
+.suche input{-webkit-flex:1;flex:1;min-width:0;height:64px;font:700 24px Menlo,Courier,monospace;padding:0 12px;
+  border:3px solid #555;border-radius:10px;text-transform:uppercase;-webkit-appearance:none}
+.suche button{height:64px;margin-left:8px;padding:0 16px;font-size:20px}
+.suche .tb{width:70px;font-size:30px;padding:0;background:#fff;border:3px solid #555}
+.gc .st{font-size:15px;color:#444}
+.gc .st.offen{color:#b45f00;font-weight:700}
+.ti[readonly]{background:#fff;color:#000}
+.ti.ziel,.suche input.ziel,.scan input.ziel{border-color:#1565c0;box-shadow:0 0 0 4px rgba(21,101,192,.35)}
+#tast{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#cfd3d8;padding:6px 4px 8px;
+  border-top:2px solid #999;-webkit-user-select:none;user-select:none}
+#tast .r{display:-webkit-flex;display:flex;margin-top:6px}
+#tast .r:first-child{margin-top:0}
+#tast .t{-webkit-flex:1;flex:1;height:58px;line-height:58px;margin:0 3px;border-radius:8px;background:#fff;
+  color:#111;font-size:26px;font-weight:400;text-align:center;box-shadow:0 1px 0 #888;padding:0}
+#tast .t.f{background:#aeb4bb;font-size:20px}
+#tast .t.w{-webkit-flex:4;flex:4}
+#tast .t.ok{-webkit-flex:2;flex:2;background:#1565c0;color:#fff;font-size:22px;font-weight:700}
+#tast .t.an{background:#1565c0;color:#fff}
+#tast .t.gedr{background:#90a4ae}
+#tast .kz{font-size:15px;color:#333;padding:0 8px 4px;min-height:20px}
+body.mittast .ovl{padding-bottom:400px}
+body.mittast{padding-bottom:420px}
 </style>
 </head>
 <body class="m-E">
 <div id="warn" class="warn" hidden></div>
 <header>
   <div class="titel"><b id="modusName">Entnahme</b><small id="kopfInfo"></small></div>
+  <button id="btnCodes" class="kb" type="button">Codes</button>
   <button id="btnArchiv" class="kb" type="button">Archiv</button>
   <button id="btnEinst" class="kb zahn" type="button" aria-label="Einstellungen">&#9881;</button>
 </header>
@@ -101,7 +133,8 @@ footer{position:fixed;left:0;right:0;bottom:0;padding:12px 16px;background:#fff;
   <button type="button" class="mb mZ" data-m="Z">Z&auml;hlung</button>
 </div>
 <form id="scanForm" class="scan" autocomplete="off" action="#">
-  <input id="scan" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="Code scannen / eintippen">
+  <input id="scan" data-name="Scan-Feld" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="Code scannen / eintippen">
+  <button id="btnTast" class="tb" type="button" aria-label="Tastatur">&#9000;</button>
   <button type="submit">OK</button>
 </form>
 <div id="status" class="status">Bereit.</div>
@@ -126,7 +159,7 @@ footer{position:fixed;left:0;right:0;bottom:0;padding:12px 16px;background:#fff;
 
 <div id="ovlAng" class="ovl" hidden><div class="pnl">
   <h2>Angaben <span id="aCode" class="code"></span></h2>
-  <p class="info">Freiwillig. Gehen mit der n&auml;chsten Sendung an den Hub und f&uuml;llen sich beim n&auml;chsten Scan dieses Codes selbst aus.</p>
+  <p class="info">Freiwillig. Gehen mit der n&auml;chsten Sendung an den Hub und f&uuml;llen sich beim n&auml;chsten Scan dieses Codes selbst aus. Feld antippen, dann unten tippen.</p>
   <div class="lbl">Kategorie</div>
   <div id="aKat" class="wahl kat"></div>
   <div id="aFelder"></div>
@@ -149,9 +182,25 @@ footer{position:fixed;left:0;right:0;bottom:0;padding:12px 16px;background:#fff;
   <button id="eSpeichern" class="gross gruen" type="button">Speichern</button>
   <a id="lnkTest" class="btn gross" href="#">Testmail senden</a>
   <p class="info" id="eInfo"></p>
-  <details id="eCodes" class="ae"></details>
+  <p class="info">Gespeicherte Codes und ihre Angaben: Knopf &bdquo;Codes&ldquo; oben.</p>
   <button id="eZu" class="gross" type="button">Schlie&szlig;en</button>
 </div></div>
+
+<div id="ovlCodes" class="ovl" hidden><div class="pnl">
+  <h2>Codes</h2>
+  <p class="info">Angaben je Code. Jede &Auml;nderung geht mit der n&auml;chsten Sendung an den Hub (auch ohne Scans). L&ouml;schen wirkt nur auf dem iPad, nicht im Hub.</p>
+  <form id="codesForm" class="suche" autocomplete="off" action="#">
+    <input id="cSuche" data-name="Code" type="text" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="Code scannen / eintippen">
+    <button id="cTast" class="tb" type="button" aria-label="Tastatur">&#9000;</button>
+    <button type="submit">Bearbeiten</button>
+  </form>
+  <div id="cFehler" class="fehler"></div>
+  <div id="codesListe"></div>
+  <button id="cAlle" class="gross" type="button">Alle Angaben erneut &uuml;bertragen</button>
+</div></div>
+
+<button id="btnZu" class="xzu" type="button" aria-label="Schlie&szlig;en" hidden>&#10005;</button>
+<div id="tast" hidden></div>
 
 <script>
 /*KERN-START*/
@@ -265,19 +314,38 @@ function aZeile(code, a) {
   return 'L;A;' + code + ';' + k + ';' + f.join(';');
 }
 
-/* Angaben fuer die Codes dieser Erfassung, die noch nicht bestaetigt uebertragen sind */
+/* Angaben, die noch nicht bestaetigt uebertragen sind (1.2.0: ALLE Codes der Code-Datenbank,
+   nicht nur die dieser Erfassung): erst die Codes der Erfassung, dann die uebrigen nach Zeit
+   (aelteste zuerst); hoechstens MAX_ANGABEN je Sendung, der Rest geht mit der naechsten. */
+var MAX_ANGABEN = 40;
 function waehleAngaben(zeilen, db) {
-  var out = [], seen = {}, i, c, a;
-  for (i = 0; i < zeilen.length; i++) {
-    c = zeilen[i].code;
-    if (seen.hasOwnProperty(c)) { continue; }
-    seen[c] = 1;
-    a = (db && Object.prototype.hasOwnProperty.call(db, c)) ? db[c] : null;
+  var out = [], seen = {}, rest = [], i, c, a;
+  function nimm(c) {
+    var a = (db && Object.prototype.hasOwnProperty.call(db, c)) ? db[c] : null;
     if (a && typeof a === 'object' && !a.gesendet && aZeile(c, a)) {
       out.push({ code: c, kat: a.kat, material: a.material, hersteller: a.hersteller, farbe: a.farbe, zusatz: a.zusatz, zeit: a.zeit });
     }
   }
-  return out;
+  for (i = 0; i < zeilen.length; i++) {
+    c = zeilen[i].code;
+    if (seen.hasOwnProperty(c)) { continue; }
+    seen[c] = 1;
+    nimm(c);
+  }
+  for (c in db) {
+    if (db && Object.prototype.hasOwnProperty.call(db, c) && !seen.hasOwnProperty(c)) { rest.push(c); }
+  }
+  rest.sort(function (x, y) { return ((db[x] && db[x].zeit) || 0) - ((db[y] && db[y].zeit) || 0); });
+  for (i = 0; i < rest.length; i++) { nimm(rest[i]); }
+  return out.slice(0, MAX_ANGABEN);
+}
+/* Zahl der Codes mit Angaben, die noch zum Hub muessen */
+function offeneAngaben(db) {
+  var n = 0, c;
+  for (c in db) {
+    if (db && Object.prototype.hasOwnProperty.call(db, c) && db[c] && typeof db[c] === 'object' && !db[c].gesendet && aZeile(c, db[c])) { n++; }
+  }
+  return n;
 }
 
 /* Vertrag 3 + 7.1: m = {geraet, installation, nummer, sendung_id, fassung_zeit}; angaben optional */
@@ -307,9 +375,9 @@ function mailtoHref(an, betreff, body) {
 
 (function () {
   'use strict';
-  var VERSION = '1.1.1';
+  var VERSION = '1.2.0';
   var NAMEN = { E: 'Entnahme', W: 'Wareneingang', Z: 'Zählung' };
-  var OVLS = ['ovlFrage', 'ovlSenden', 'ovlAng', 'ovlArchiv', 'ovlEinst'];
+  var OVLS = ['ovlFrage', 'ovlSenden', 'ovlAng', 'ovlArchiv', 'ovlEinst', 'ovlCodes'];
   var MAX_CODES = 500, MAX_ZULETZT = 6, MAILTO_WARN = 15000;
   var KATS = [['F', 'Filament'], ['H', 'Harz'], ['P', 'Pulver'], ['V', 'Verbrauch']];
   var KATN = { F: 'Filament', H: 'Harz', P: 'Pulver', V: 'Verbrauch' };
@@ -324,7 +392,7 @@ function mailtoHref(an, betreff, body) {
     { k: 'hersteller', t: 'Hersteller', max: 24, ph: 'anderer Hersteller',
       v: ['Bambu Lab', 'Polymaker', 'Prusament', 'eSun', 'Sunlu', 'Fiberlogy', 'Extrudr', 'DasFilament', 'HeyGears'] },
     { k: 'farbe', t: 'Farbe', max: 24, ph: 'andere Farbe',
-      v: ['Schwarz', 'Weiss', 'Grau', 'Silber', 'Rot', 'Blau', 'Gruen', 'Gelb', 'Orange', 'Natur', 'Transparent'] },
+      v: ['Schwarz', 'Weiß', 'Grau', 'Rot', 'Grün', 'Blau', 'Silber', 'Gelb', 'Orange', 'Natur', 'Transparent'] },
     { k: 'zusatz', t: 'Zusatz', max: 32, ph: 'anderer Zusatz',
       v: ['Matt', 'Glanz', 'Silk', 'HF', 'CF', 'GF', 'Basic', 'Translucent'] }
   ];
@@ -454,11 +522,146 @@ function mailtoHref(an, betreff, body) {
   function zeige(id) {
     for (var i = 0; i < OVLS.length; i++) { $(OVLS[i]).hidden = (OVLS[i] !== id); }
     try { document.activeElement.blur(); } catch (e) { /* egal */ }
+    if (kb.modus && !(kb.modus === 'ang' && id === 'ovlAng') && !(kb.modus === 'codes' && id === 'ovlCodes')) { kbVerbergen(); }
+    xAktualisieren();
   }
-  function zu(id) { $(id).hidden = true; }
+  function zu(id) {
+    $(id).hidden = true;
+    if ((kb.modus === 'ang' && id === 'ovlAng') || (kb.modus === 'codes' && id === 'ovlCodes')) { kbVerbergen(); }
+    xAktualisieren();
+  }
+  /* Ein X oben rechts fuer jedes Fenster (1.2.0), ausser „Mail gesendet?“ (braucht eine Antwort) */
+  function xAktualisieren() {
+    var o = offen();
+    $('btnZu').hidden = !o || o === 'ovlFrage';
+  }
   function fokus() {
-    if (offen()) { return; }
+    if (offen() || kb.modus) { return; }   /* eigene Tastatur offen: Scanner tippt ohne Fokus */
     try { $('scan').focus(); } catch (e) { /* egal */ }
+  }
+
+  /* ---- Eigene Tastatur (1.2.0) ----
+     iOS blendet die Bildschirmtastatur aus, solange eine Bluetooth-Tastatur verbunden ist – der
+     Scanner ist eine. Darum eine eigene: im Angaben-Fenster immer (Felder readonly, der Scanner ist
+     dort nutzlos), am Scan-Feld und im Codes-Fenster nur auf Knopfdruck ⌨. Schreibt nur ans Ende. */
+  var kb = { modus: null, ziel: null, shift: false };
+  var KB_REIHEN = [
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-'],
+    ['Q', 'W', 'E', 'R', 'T', 'Z', 'U', 'I', 'O', 'P', 'Ü'],
+    ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ö', 'Ä'],
+    ['shift', 'Y', 'X', 'C', 'V', 'B', 'N', 'M', '.', '/', 'del'],
+    ['zu', 'leer', 'ok']
+  ];
+  var KB_TEXT = { shift: '⇧', del: '⌫', zu: '⌨ ▾', leer: 'Leerzeichen' };
+  function kbAufbauen() {
+    var box = $('tast'), r, i, j, t, b;
+    box.appendChild(el('div', 'kz'));
+    for (i = 0; i < KB_REIHEN.length; i++) {
+      r = el('div', 'r');
+      for (j = 0; j < KB_REIHEN[i].length; j++) {
+        t = KB_REIHEN[i][j];
+        b = el('button', 't' + (t === 'shift' || t === 'del' || t === 'zu' ? ' f' : '') + (t === 'leer' ? ' w' : '') + (t === 'ok' ? ' ok' : ''),
+          KB_TEXT[t] || t);
+        b.type = 'button'; b.setAttribute('data-t', t);
+        r.appendChild(b);
+      }
+      box.appendChild(r);
+    }
+  }
+  function kbGross() {
+    if (kb.modus !== 'ang' || !kb.ziel) { return true; }   /* Codes immer gross */
+    var v = kb.ziel.value, auto = !v || v.charAt(v.length - 1) === ' ';
+    return kb.shift ? !auto : auto;
+  }
+  function kbBeschriften() {
+    var b = $('tast').querySelectorAll('button'), i, t, g = kbGross(), lbl;
+    for (i = 0; i < b.length; i++) {
+      t = b[i].getAttribute('data-t');
+      if (t.length === 1 && /[A-ZÄÖÜ]/.test(t)) { b[i].textContent = g ? t : t.toLowerCase(); }
+      if (t === 'shift') { b[i].className = 't f' + (kb.shift ? ' an' : ''); b[i].hidden = kb.modus !== 'ang'; }
+      if (t === 'zu') { b[i].hidden = kb.modus === 'ang'; }
+      if (t === 'ok') { b[i].textContent = kb.modus === 'scan' ? 'OK' : (kb.modus === 'codes' ? 'Bearbeiten' : 'Weiter ▸'); }
+    }
+    lbl = kb.ziel ? (kb.ziel.getAttribute('data-name') || '') : '';
+    $('tast').firstChild.textContent = lbl ? 'Tippt in: ' + lbl : 'Feld antippen';
+  }
+  function kbSichtbar(inp) {
+    setTimeout(function () {
+      try {
+        var r = inp.getBoundingClientRect(), h = $('tast').offsetHeight || 380, unten = window.innerHeight - h - 12;
+        var o = offen(), d = 0;
+        if (r.bottom > unten) { d = r.bottom - unten + 16; } else if (r.top < 90) { d = r.top - 90; }
+        if (d) { if (o) { $(o).scrollTop += d; } else { window.scrollBy(0, d); } }
+      } catch (e) { /* egal */ }
+    }, 30);
+  }
+  function kbZiel(inp) {
+    if (kb.ziel && kb.ziel !== inp) { kb.ziel.classList.remove('ziel'); }
+    kb.ziel = inp || null;
+    kb.shift = false;
+    if (kb.ziel) { kb.ziel.classList.add('ziel'); kbSichtbar(kb.ziel); }
+    kbBeschriften();
+  }
+  function kbZeigen(modus, inp) {
+    kb.modus = modus;
+    $('tast').hidden = false;
+    document.body.classList.add('mittast');
+    kbZiel(inp);
+  }
+  function kbVerbergen() {
+    if (kb.ziel) { kb.ziel.classList.remove('ziel'); }
+    kb.modus = null; kb.ziel = null; kb.shift = false;
+    $('tast').hidden = true;
+    document.body.classList.remove('mittast');
+    $('scan').readOnly = false; $('cSuche').readOnly = false;
+    $('btnTast').classList.remove('an'); $('cTast').classList.remove('an');
+  }
+  function kbUmschalten(modus, inp, knopf) {
+    if (kb.modus === modus) { kbVerbergen(); if (modus === 'scan') { fokus(); } return; }
+    try { inp.blur(); } catch (e) { /* egal */ }
+    inp.readOnly = true;   /* ohne Scanner kaeme sonst zusaetzlich die iOS-Tastatur */
+    knopf.classList.add('an');
+    kbZeigen(modus, inp);
+  }
+  function feuern(z) {
+    try { var ev = document.createEvent('Event'); ev.initEvent('input', true, true); z.dispatchEvent(ev); } catch (e) { /* egal */ }
+  }
+  function kbTaste(t) {
+    var z = kb.ziel, v, ch, i;
+    if (t === 'zu') { kbVerbergen(); fokus(); return; }
+    if (!z) { return; }
+    if (t === 'shift') { kb.shift = !kb.shift; kbBeschriften(); return; }
+    if (t === 'ok') {
+      if (kb.modus === 'scan') { scanAbsenden(); }
+      else if (kb.modus === 'codes') { codesSuchen(); }
+      else {   /* Angaben: naechstes Feld */
+        for (i = 0; i < FELDER.length; i++) {
+          if ($('i_' + FELDER[i].k) === z) { kbZiel($('i_' + FELDER[(i + 1) % FELDER.length].k)); break; }
+        }
+      }
+      return;
+    }
+    v = z.value;
+    if (t === 'del') { v = v.substr(0, v.length - 1); }
+    else {
+      ch = t === 'leer' ? ' ' : (kbGross() ? t : t.toLowerCase());
+      if (z.maxLength > 0 && v.length >= z.maxLength) { rotBlinken(); return; }
+      v += ch;
+      kb.shift = false;
+    }
+    z.value = v;
+    feuern(z);
+    kbBeschriften();
+  }
+  function kbDruck(e) {
+    var t = e.target;
+    while (t && t !== this && !(t.getAttribute && t.getAttribute('data-t'))) { t = t.parentNode; }
+    if (e.type === 'touchstart') { e.preventDefault(); }   /* kein Blur, kein Doppeltipp-Zoom, kein Klick danach */
+    if (!t || t === this) { return; }
+    var k = t;
+    k.classList.add('gedr');
+    setTimeout(function () { k.classList.remove('gedr'); }, 120);
+    kbTaste(t.getAttribute('data-t'));
   }
   function meld(text, art, klein, ang) {
     var s = $('status');
@@ -483,7 +686,8 @@ function mailtoHref(an, betreff, body) {
 
   function render(blinkKey) {
     var i, z, li, mid, b, info, k, n = st.erf.zeilen.length;
-    document.body.className = 'm-' + st.modus;
+    document.body.classList.remove('m-E', 'm-W', 'm-Z');
+    document.body.classList.add('m-' + st.modus);
     $('modusName').textContent = NAMEN[st.modus];
     $('kopfInfo').textContent = 'Sendung Nr. ' + st.nummer + ' · ' + n + (n === 1 ? ' Zeile' : ' Zeilen') + ' · ' + st.einst.geraet;
     var mbs = document.querySelectorAll('.mb');
@@ -513,9 +717,12 @@ function mailtoHref(an, betreff, body) {
       ul.appendChild(li);
     }
     $('leer').hidden = n > 0;
-    var bs = $('btnSenden');
-    bs.disabled = n === 0;
-    bs.textContent = n ? 'Senden (' + n + (n === 1 ? ' Zeile' : ' Zeilen') + ', Summe ' + summe() + ')' : 'Senden';
+    var bs = $('btnSenden'), na = 0;
+    try { na = offeneAngaben(st.codes); } catch (e) { na = 0; }
+    bs.disabled = n === 0 && na === 0;
+    bs.textContent = n ? 'Senden (' + n + (n === 1 ? ' Zeile' : ' Zeilen') + ', Summe ' + summe() +
+      (na ? ' + ' + na + (na === 1 ? ' Angabe' : ' Angaben') : '') + ')'
+      : (na ? 'Senden (nur ' + na + (na === 1 ? ' Angabe' : ' Angaben') + ')' : 'Senden');
   }
 
   /* ---- Scannen ---- */
@@ -582,8 +789,9 @@ function mailtoHref(an, betreff, body) {
   /* ---- Senden ---- */
   function sendenOeffnen() {
     if (lies('ausstehend', null)) { frageZeigen(); return; }
-    var n = st.erf.zeilen.length;
-    if (!n) { meld('Nichts zu senden.'); fokus(); return; }
+    var n = st.erf.zeilen.length, offenA = 0;
+    try { offenA = offeneAngaben(st.codes); } catch (e0) { offenA = 0; }
+    if (!n && !offenA) { meld('Nichts zu senden.'); fokus(); return; }
     if (!MAIL_RE.test(st.einst.empfaenger)) {
       meld('Erst den Empfänger in den Einstellungen eintragen.', 'err');
       einstOeffnen();
@@ -609,8 +817,9 @@ function mailtoHref(an, betreff, body) {
     $('lnkMail').href = href;
     $('sWarn').hidden = href.length <= MAILTO_WARN;
     $('sTitel').textContent = 'Sendung Nr. ' + m.nummer;
-    $('sText').textContent = mail.zeilen + (mail.zeilen === 1 ? ' Zeile' : ' Zeilen') + ', Summe ' + mail.summe +
-      (na ? ' + ' + na + (na === 1 ? ' Angabe' : ' Angaben') : '') +
+    $('sText').textContent = (mail.zeilen ? mail.zeilen + (mail.zeilen === 1 ? ' Zeile' : ' Zeilen') + ', Summe ' + mail.summe +
+      (na ? ' + ' + na + (na === 1 ? ' Angabe' : ' Angaben') : '') : 'Nur Angaben zu ' + na + (na === 1 ? ' Code' : ' Codes')) +
+      (offenA > na ? ' (weitere ' + (offenA - na) + ' mit der nächsten Sendung)' : '') +
       ' · an ' + st.einst.empfaenger + '. In der Mail nur noch auf „Senden“ tippen, nichts ändern. Danach zurück zur App.';
     zeige('ovlSenden');
   }
@@ -626,8 +835,9 @@ function mailtoHref(an, betreff, body) {
   function frageZeigen() {
     var mk = lies('ausstehend', null);
     if (!mk) { return; }
-    $('fText').textContent = 'Sendung Nr. ' + mk.nummer + ' (' + mk.zeilen + (mk.zeilen === 1 ? ' Zeile' : ' Zeilen') +
-      ', Summe ' + mk.summe + ', ' + datum(mk.fassung_zeit) + '). Wurde die Mail im Mail-Programm wirklich abgeschickt?';
+    var na = mk.angaben ? mk.angaben.length : 0;
+    $('fText').textContent = 'Sendung Nr. ' + mk.nummer + ' (' + (mk.zeilen ? mk.zeilen + (mk.zeilen === 1 ? ' Zeile' : ' Zeilen') : 'nur ' + na + (na === 1 ? ' Angabe' : ' Angaben')) +
+      (mk.zeilen ? ', Summe ' + mk.summe : '') + ', ' + datum(mk.fassung_zeit) + '). Wurde die Mail im Mail-Programm wirklich abgeschickt?';
     zeige('ovlFrage');
   }
   function pruefeAusstehend() {
@@ -653,7 +863,7 @@ function mailtoHref(an, betreff, body) {
       if (st.nummer <= mk.nummer) { st.nummer = mk.nummer + 1; schreib('nummer', st.nummer); }
       if (st.erf.sendung_id === mk.sendung_id) { st.erf = { sendung_id: neueId(), zeilen: [] }; speichereErf(); }
       loesch('ausstehend');
-      meld('Sendung Nr. ' + mk.nummer + ' abgeschlossen. Liste ist leer.', 'ok');
+      meld('Sendung Nr. ' + mk.nummer + ' abgeschlossen. ' + (mk.zeilen ? 'Liste ist leer.' : 'Angaben übertragen.'), 'ok');
     }
     zu('ovlFrage');
     render();
@@ -720,36 +930,78 @@ function mailtoHref(an, betreff, body) {
       ' · Prüfwert Kurzcode HTTPS://EXAMPLE.COM/A = ' + kurzcode('HTTPS://EXAMPLE.COM/A') +
       (speicherOk ? '' : ' · SPEICHER NICHT VERFÜGBAR');
     testLink();
-    $('eCodes').open = false;
-    codesListe();
     zeige('ovlEinst');
   }
+
+  /* ---- Codes-Fenster (1.2.0): jeden gespeicherten Code bearbeiten, auch schon uebertragene ---- */
+  function codesOeffnen(behalten) {
+    var y = behalten ? $('ovlCodes').scrollTop : 0;
+    $('cSuche').value = '';
+    $('cFehler').textContent = '';
+    codesListe();
+    zeige('ovlCodes');
+    $('ovlCodes').scrollTop = y;
+  }
   function codesListe() {
-    var box = $('eCodes'), l = [], k, i, a, d, b;
+    var box = $('codesListe'), l = [], k, i, a, d, b, offenN = 0;
     for (k in st.codes) { if (st.codes.hasOwnProperty(k)) { l.push(k); } }
     l.sort(function (x, y) { return st.codes[y].zeit - st.codes[x].zeit; });
     box.innerHTML = '';
-    box.appendChild(el('summary', '', 'Gespeicherte Codes (' + l.length + ')'));
-    if (!l.length) { box.appendChild(el('p', 'info', 'Noch keine. Angaben erfassen: in der Liste auf eine Zeile tippen.')); }
+    box.appendChild(el('div', 'lbl', 'Gespeicherte Codes (' + l.length + ')'));
+    if (!l.length) { box.appendChild(el('p', 'info', 'Noch keine. Code oben scannen/eintippen oder in der Liste auf eine Zeile tippen.')); }
     for (i = 0; i < l.length; i++) {
       a = st.codes[l[i]];
+      if (!a.gesendet) { offenN++; }
       d = el('div', 'gc');
-      b = el('button', '', 'Löschen'); b.type = 'button'; b.setAttribute('data-c', l[i]);
+      b = el('button', '', 'Löschen'); b.type = 'button'; b.setAttribute('data-c', l[i]); b.setAttribute('data-a', 'weg');
+      d.appendChild(b);
+      b = el('button', 'gruen', 'Bearbeiten'); b.type = 'button'; b.setAttribute('data-c', l[i]); b.setAttribute('data-a', 'edit');
       d.appendChild(b);
       d.appendChild(el('div', 'code', l[i]));
-      d.appendChild(el('div', '', angabenText(a)));
-      d.appendChild(el('div', 'info', a.gesendet ? 'an den Hub übertragen' : 'noch nicht übertragen'));
+      d.appendChild(el('div', '', angabenText(a) || '(keine Angaben)'));
+      d.appendChild(el('div', 'st' + (a.gesendet ? '' : ' offen'),
+        a.gesendet ? 'an den Hub übertragen' : 'noch nicht übertragen – geht mit der nächsten Sendung'));
       box.appendChild(d);
     }
+    $('cAlle').disabled = !l.length;
+    $('cAlle').textContent = 'Alle Angaben erneut übertragen';
+    $('cAlle').removeAttribute('data-s');
+    $('cAlle').className = 'gross';
   }
   function codesKlick(e) {
-    var t = e.target, c = t.getAttribute ? t.getAttribute('data-c') : null;
+    var t = e.target, c = t.getAttribute ? t.getAttribute('data-c') : null, was = t.getAttribute ? t.getAttribute('data-a') : null;
     if (!c) { return; }
+    if (lies('ausstehend', null)) { frageZeigen(); return; }
+    if (was === 'edit') { angOeffnen(c, 'ovlCodes'); return; }
     if (t.getAttribute('data-s') !== '1') { t.setAttribute('data-s', '1'); t.textContent = 'Wirklich löschen?'; t.className = 'rot'; return; }
     delete st.codes[c];
     speichereCodes();
     codesListe();
     render();
+  }
+  function codesSuchen() {
+    var roh = $('cSuche').value, r;
+    if (!String(roh).replace(/\s+/g, '')) { $('cFehler').textContent = 'Code scannen oder eintippen.'; return; }
+    if (lies('ausstehend', null)) { frageZeigen(); return; }
+    r = pruefeCode(roh);
+    if (!r.ok) { $('cFehler').textContent = 'Kein gültiger Code: ' + kurzText(r.code, 40); rotBlinken(); return; }
+    $('cSuche').value = '';
+    $('cFehler').textContent = '';
+    angOeffnen(r.code, 'ovlCodes');
+  }
+  function codesAlleNeu() {
+    var t = $('cAlle'), k;
+    if (t.getAttribute('data-s') !== '1') {
+      t.setAttribute('data-s', '1'); t.className = 'gross rot';
+      t.textContent = 'Wirklich? Alle gehen mit der nächsten Sendung neu raus';
+      return;
+    }
+    for (k in st.codes) { if (st.codes.hasOwnProperty(k)) { st.codes[k].gesendet = false; } }
+    speichereCodes();
+    codesListe();
+    render();
+    $('cFehler').textContent = '';
+    meld('Alle Angaben gehen mit der nächsten Sendung neu an den Hub.', 'ok');
   }
   function einstPruefen() {
     var em = $('eEmpf').value.trim(), g = $('eGeraet').value.trim();
@@ -781,7 +1033,7 @@ function mailtoHref(an, betreff, body) {
   }
 
   /* ---- Angaben-Fenster ---- */
-  var ang = null; /* {code, kat} */
+  var ang = null; /* {code, kat, zurueck: 'ovlCodes' | null} */
   function feld(k) {
     for (var i = 0; i < FELDER.length; i++) { if (FELDER[i].k === k) { return FELDER[i]; } }
     return null;
@@ -800,13 +1052,33 @@ function mailtoHref(an, betreff, body) {
     }
     return out;
   }
+  /* Farbe (1.2.0): Standardfarben fest oben in fester Reihenfolge, alles andere
+     (weitere Vorgaben + eigene, zuletzt benutzte zuerst) unter „Weitere Farben“ zum Aufklappen. */
+  var FARBE_FEST = ['Schwarz', 'Weiß', 'Grau', 'Rot', 'Grün', 'Blau'];
+  var farbeMehrOffen = false;
+  function wahlKnopf(box, f, v, w) {
+    var b = el('button', w && gl(v) === w ? 'an' : '', v);
+    b.type = 'button'; b.setAttribute('data-k', f.k); b.setAttribute('data-v', v);
+    box.appendChild(b);
+  }
   function wahlRender(f) {
-    var box = $('w_' + f.k), w = gl(feldWert(f.k)), l = vorschlaege(f), i, b;
+    var box = $('w_' + f.k), w = gl(feldWert(f.k)), l = vorschlaege(f), i, fest = {}, mehr = [], b, offenJetzt;
     box.innerHTML = '';
-    for (i = 0; i < l.length; i++) {
-      b = el('button', w && gl(l[i]) === w ? 'an' : '', l[i]);
-      b.type = 'button'; b.setAttribute('data-k', f.k); b.setAttribute('data-v', l[i]);
-      box.appendChild(b);
+    if (f.k !== 'farbe') {
+      for (i = 0; i < l.length; i++) { wahlKnopf(box, f, l[i], w); }
+      return;
+    }
+    for (i = 0; i < FARBE_FEST.length; i++) { fest[gl(FARBE_FEST[i])] = 1; wahlKnopf(box, f, FARBE_FEST[i], w); }
+    for (i = 0; i < l.length; i++) { if (!fest.hasOwnProperty(gl(l[i]))) { mehr.push(l[i]); } }
+    if (!mehr.length) { return; }
+    offenJetzt = farbeMehrOffen;
+    b = el('button', 'mehr', (offenJetzt ? 'Weitere Farben ▴' : 'Weitere Farben (' + mehr.length + ') ▾'));
+    b.type = 'button'; b.setAttribute('data-mehr', f.k);
+    box.appendChild(b);
+    if (offenJetzt) {
+      var sub = el('div', 'wmehr');
+      for (i = 0; i < mehr.length; i++) { wahlKnopf(sub, f, mehr[i], w); }
+      box.appendChild(sub);
     }
   }
   function katRender() {
@@ -814,14 +1086,33 @@ function mailtoHref(an, betreff, body) {
     for (i = 0; i < b.length; i++) { b[i].className = b[i].getAttribute('data-kat') === ang.kat ? 'an' : ''; }
     for (i = 0; i < FELDER.length; i++) { wahlRender(FELDER[i]); }
   }
-  function angOeffnen(code) {
-    var a = angabe(code), i;
-    ang = { code: code, kat: (a && a.kat) ? a.kat : (/^[FHPV][0-9]{4}$/.test(code) ? code.charAt(0) : 'F') };
+  function angOeffnen(code, zurueck) {
+    var a = angabe(code), i, erstes = null;
+    ang = { code: code, kat: (a && a.kat) ? a.kat : (/^[FHPV][0-9]{4}$/.test(code) ? code.charAt(0) : 'F'),
+      zurueck: zurueck || null };
     $('aCode').textContent = code;
-    for (i = 0; i < FELDER.length; i++) { $('i_' + FELDER[i].k).value = a ? a[FELDER[i].k] : ''; }
+    for (i = 0; i < FELDER.length; i++) {
+      $('i_' + FELDER[i].k).value = a ? a[FELDER[i].k] : '';
+      if (!erstes && !$('i_' + FELDER[i].k).value) { erstes = $('i_' + FELDER[i].k); }
+    }
+    /* Weitere Farben aufgeklappt, wenn eine davon gewaehlt ist (zuklappen geht trotzdem) */
+    farbeMehrOffen = false;
+    var fw = gl($('i_farbe').value);
+    if (fw) { farbeMehrOffen = true; for (i = 0; i < FARBE_FEST.length; i++) { if (gl(FARBE_FEST[i]) === fw) { farbeMehrOffen = false; } } }
     katRender();
     zeige('ovlAng');
     $('ovlAng').scrollTop = 0;
+    /* Eigene Tastatur immer an; Ziel = erstes leere Feld (sonst Material) */
+    kbZeigen('ang', erstes || $('i_' + FELDER[0].k));
+  }
+  /* Angaben-Fenster zu: zurueck ins Codes-Fenster, wenn es von dort kam */
+  function angZu() {
+    var zur = ang ? ang.zurueck : null;
+    ang = null;
+    zu('ovlAng');
+    if (zur === 'ovlCodes') { codesOeffnen(true); return; }
+    render();
+    fokus();
   }
   function angSpeichern() {
     if (!ang) { schliessen(); return; }
@@ -854,13 +1145,17 @@ function mailtoHref(an, betreff, body) {
       schreib('zuletzt', st.zuletzt);
       meld('Angaben zu ' + code + ' gespeichert.', 'ok', null, angabenText(neu));
     }
-    ang = null;
-    zu('ovlAng');
-    render();
-    fokus();
+    angZu();
   }
   function angKlick(e) {
     var t = e.target, k = t.getAttribute ? t.getAttribute('data-k') : null, f = k ? feld(k) : null;
+    if (ang && t.tagName === 'INPUT') { kbZiel(t); return; }   /* Feld antippen = eigene Tastatur tippt dort */
+    if (ang && t.getAttribute && t.getAttribute('data-mehr')) {
+      var offenVorher = t.textContent.indexOf('▴') >= 0;
+      farbeMehrOffen = !offenVorher;
+      wahlRender(feld(t.getAttribute('data-mehr')));
+      return;
+    }
     if (!f || !ang) { return; }
     var inp = $('i_' + k), v = t.getAttribute('data-v');
     inp.value = (gl(feldWert(k)) === gl(v)) ? '' : v;
@@ -891,14 +1186,29 @@ function mailtoHref(an, betreff, body) {
       inp = el('input', 'ti'); inp.id = 'i_' + f.k; inp.type = 'text'; inp.maxLength = f.max; inp.placeholder = f.ph;
       inp.setAttribute('autocapitalize', 'words'); inp.setAttribute('autocorrect', 'off');
       inp.setAttribute('spellcheck', 'false'); inp.setAttribute('autocomplete', 'off');
+      /* 1.2.0: nur ueber die eigene Tastatur (die iOS-Tastatur fehlt bei verbundenem Scanner) */
+      inp.readOnly = true; inp.setAttribute('data-name', f.t);
+      inp.addEventListener('focus', function () { this.blur(); });
       box.appendChild(inp);
     }
   }
 
   /* ---- Start ---- */
-  function schliessen() { zu(offen() || 'ovlSenden'); bereit = null; ang = null; render(); fokus(); }
+  function schliessen() {
+    var o = offen();
+    if (o === 'ovlFrage') { return; }          /* muss beantwortet werden */
+    if (o === 'ovlAng') { angZu(); return; }   /* ggf. zurueck ins Codes-Fenster */
+    zu(o || 'ovlSenden'); bereit = null; ang = null; render(); fokus();
+  }
+  function scanAbsenden() {
+    var f = $('scan'), v = f.value;
+    f.value = '';
+    verarbeite(v, false);
+    fokus();
+  }
 
   angAufbauen();
+  kbAufbauen();
   laden();
   if (!speicherOk) {
     warnen('Achtung: Speicher (localStorage) nicht verfügbar – Erfassung geht beim Schließen verloren. Nicht im privaten Modus nutzen, App vom Home-Bildschirm starten.');
@@ -916,11 +1226,25 @@ function mailtoHref(an, betreff, body) {
   }
   $('scanForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    var f = $('scan'), v = f.value;
-    f.value = '';
-    verarbeite(v, false);
-    fokus();
+    scanAbsenden();
   });
+  $('btnTast').addEventListener('click', function () { kbUmschalten('scan', $('scan'), this); });
+  $('scan').addEventListener('click', function () { if (kb.modus === 'scan') { kbZiel(this); } });
+  /* ⌨-Modus: Feld readonly und ohne Fokus, sonst verschluckt der keydown-Puffer den Scanner (Fable 03.12.) */
+  $('scan').addEventListener('focus', function () { if (this.readOnly) { this.blur(); } });
+  $('cSuche').addEventListener('focus', function () { if (this.readOnly) { this.blur(); } });
+  $('cSuche').addEventListener('click', function () { if (kb.modus === 'codes') { kbZiel(this); } });
+  $('tast').addEventListener('touchstart', kbDruck);
+  $('tast').addEventListener('click', kbDruck);
+  $('btnZu').addEventListener('click', schliessen);
+  $('btnCodes').addEventListener('click', function () {
+    if (lies('ausstehend', null)) { frageZeigen(); return; }
+    codesOeffnen();
+  });
+  $('codesForm').addEventListener('submit', function (e) { e.preventDefault(); codesSuchen(); });
+  $('cTast').addEventListener('click', function () { kbUmschalten('codes', $('cSuche'), this); });
+  $('codesListe').addEventListener('click', codesKlick);
+  $('cAlle').addEventListener('click', codesAlleNeu);
   $('liste').addEventListener('click', zeilenKlick);
   $('btnSenden').addEventListener('click', sendenOeffnen);
   $('lnkMail').addEventListener('click', mailKlick);
@@ -936,7 +1260,6 @@ function mailtoHref(an, betreff, body) {
   $('eGeraet').addEventListener('input', testLink);
   $('lnkTest').addEventListener('click', testKlick);
   $('eZu').addEventListener('click', schliessen);
-  $('eCodes').addEventListener('click', codesKlick);
   $('aKat').addEventListener('click', katKlick);
   $('aFelder').addEventListener('click', angKlick);
   $('aFelder').addEventListener('input', function (e) {
@@ -950,12 +1273,16 @@ function mailtoHref(an, betreff, body) {
   });
   $('aAbbr').addEventListener('click', schliessen);
 
-  /* Zusatz-Probe P3: Scanner-Eingabe ohne Fokus */
+  /* Zusatz-Probe P3: Scanner-Eingabe ohne Fokus (Hauptseite; 1.2.0 auch im Codes-Fenster) */
   document.addEventListener('keydown', function (e) {
-    var a = document.activeElement, tag = a && a.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || offen()) { puffer = ''; return; }
+    var a = document.activeElement, tag = a && a.tagName, o = offen();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (o && o !== 'ovlCodes')) { puffer = ''; return; }
     if (e.key === 'Enter' || e.keyCode === 13) {
-      if (puffer) { var p = puffer; puffer = ''; verarbeite(p, true); e.preventDefault(); }
+      if (puffer) {
+        var p = puffer; puffer = '';
+        if (o === 'ovlCodes') { $('cSuche').value = p; codesSuchen(); } else { verarbeite(p, true); }
+        e.preventDefault();
+      }
       fokus();
       return;
     }

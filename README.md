@@ -16,7 +16,8 @@ Dateien: `index.html` (alles inline, ohne Framework, ohne Netz), `sw.js` (Offlin
 3. Auf dem iPad in **Safari** öffnen → Teilen → **„Zum Home-Bildschirm“**. Ab dann **nur noch über das
    Symbol „Lager“ starten** (Safari-Tab und Home-Bildschirm-App haben getrennte Speicher).
 4. Zahnrad ⚙ → **Empfänger** (Hub-Postfach) und **Gerätename** (Standard „Lager-iPad“) eintragen →
-   Speichern. Dafür den Scanner kurz ausschalten, sonst fehlt die Bildschirmtastatur.
+   Speichern. Dafür den Scanner kurz ausschalten, sonst fehlt die Bildschirmtastatur (die Einstellungen
+   nutzen die iOS-Tastatur, siehe „Tastatur“).
 5. **Testmail senden** (siehe unten) und prüfen, ob sie im Hub-Postfach ankommt.
 
 Updates: Dateien im Repo ersetzen und in `sw.js` **und** `index.html` die `VERSION` erhöhen. Die App
@@ -49,6 +50,19 @@ lädt die neue Fassung im Hintergrund und zeigt sie beim nächsten Start.
   einer EAN und einem Karton-QR, dessen Klartext man vom iPhone kennt.
 - Bis der Scanner da ist: Codes von Hand ins Feld tippen.
 
+## Tastatur (ab Version 1.2.0)
+
+Solange der Bluetooth-Scanner verbunden ist, blendet iOS die Bildschirmtastatur aus (der Scanner gilt
+als Hardware-Tastatur). Darum hat die App eine **eigene Tastatur** (Ziffern, QWERTZ mit Ä/Ö/Ü, `-`,
+`.`, `/`, Leerzeichen, ⌫):
+
+- **Angaben-Fenster**: immer eingeblendet. Feld antippen (blauer Rand), unten tippen; „Weiter ▸“
+  springt ins nächste Feld, ⇧ wechselt Groß/klein für einen Buchstaben (Wortanfang automatisch groß).
+  Der Scanner tippt dort nichts.
+- **Scan-Feld** und **Codes-Fenster**: nur auf Knopfdruck **⌨** neben dem Feld; „OK“ bucht bzw.
+  öffnet den Code, „⌨ ▾“ blendet sie aus. Der Scanner funktioniert dabei weiter.
+- Ohne Scanner (z. B. im Büro) erscheint am Scan-Feld wie gewohnt die iOS-Tastatur.
+
 ## Angaben je Code (ab Version 1.1.0)
 
 Damit im Hub nicht nur eine nackte Nummer ankommt, kann man zu jedem Code freiwillig Angaben
@@ -67,18 +81,27 @@ nächsten Scan desselben Codes selbst aus.
     **Abbrechen**. Nach dem Schließen steht der Cursor wieder im Scan-Feld.
   - Gespeichert wird nur, wenn Material, Hersteller, Farbe oder Zusatz ausgefüllt ist.
 - Scan eines Codes mit Angaben zeigt sie sofort in der Zeile und in der Statusmeldung.
-- **Senden**: Für Codes dieser Erfassung, deren Angaben neu oder geändert sind, hängt die App je
-  Code eine A-Zeile an (siehe Mail-Format). „Mail gesendet? – **Ja**“ merkt sich genau diesen Stand
+- **Senden**: Für **alle** Codes, deren Angaben neu oder geändert sind (ab 1.2.0 nicht nur die dieser
+  Erfassung, höchstens 40 je Mail, Rest mit der nächsten), hängt die App je Code eine A-Zeile an (siehe
+  Mail-Format). Sind nur Angaben offen, heißt der Knopf „Senden (nur n Angaben)“ und die Mail hat
+  0 Datenzeilen. „Mail gesendet? – **Ja**“ merkt sich genau diesen Stand
   als übertragen (nur wenn er seit dem Senden nicht geändert wurde); beim nächsten Mal geht er
   nicht mehr mit. Jede Änderung schickt die Angaben erneut. „Nein“ ändert nichts. „Erneut senden“
   aus dem Archiv schickt den gespeicherten Text unverändert.
 - Ist der Mail-Link länger als 15.000 Zeichen, erscheint vor „Mail öffnen“ der Hinweis „Sehr lange
   Mail – lieber in zwei Sendungen teilen“ (gesperrt wird nichts). Richtwert: 80 Zeilen mit voll
   ausgefüllten Angaben ≈ 21.000 Zeichen, 80 Zeilen ohne Angaben ≈ 6.000.
-- ⚙ → **Gespeicherte Codes (n)**: alle Angaben mit Stand „übertragen“ / „noch nicht übertragen“,
-  Löschen je Code (zweimal tippen). Höchstens 500 Codes, die ältesten fallen heraus.
+- Knopf **Codes** oben (ab 1.2.0, vorher ⚙ → Gespeicherte Codes): oben Code scannen/eintippen →
+  „Bearbeiten“ (auch Codes ohne Angaben); darunter alle gespeicherten Codes mit Stand „übertragen“ /
+  „noch nicht übertragen“, **Bearbeiten** (auch schon übertragene; geht dann neu an den Hub) und
+  **Löschen** (zweimal tippen, nur auf dem iPad, im Hub bleibt alles). „Alle Angaben erneut
+  übertragen“ schickt alles noch einmal (z. B. nach „Ja“ ohne echten Versand). Höchstens 500 Codes.
+- Jedes Fenster hat oben rechts ein großes **✕** (außer „Mail gesendet?“, das braucht eine Antwort).
 - Im Hub erscheinen die Angaben bei „Unbekannte Codes“ (Zuordnen-Vorschlag, „Neu anlegen“
-  vorbefüllt, „Alle mit Angaben anlegen“) und bei den Codes eines Artikels.
+  vorbefüllt, „Alle mit Angaben anlegen“) und bei den Codes eines Artikels. Ändert das iPad die
+  Angaben eines Codes, der schon einem Artikel gehört, und passen sie dann nicht mehr zum Artikel,
+  zeigt der Reiter Material die Karte **„Angaben vom iPad weichen ab“** (angehakte Felder übernehmen
+  oder „Passt so“; ab Hub-Schema v83).
 
 ## Codes (Bau-Vertrag Abschnitt 1)
 
