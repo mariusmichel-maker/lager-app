@@ -29,6 +29,10 @@ lädt die neue Fassung im Hintergrund und zeigt sie beim nächsten Start.
 - Code scannen oder eintippen + Enter/OK. Gleicher Code im selben Modus → Menge +1, die Zeile blinkt.
   Ungültig → „Scan unvollständig – nochmal“ (rot).
 - −/+/✕ je Zeile. Zählung erlaubt Menge 0. Höchstens 80 Zeilen, dann „bitte erst senden“.
+- **Falsche Buchungsart erfasst?** (ab 1.3.0) Vor dem Senden auf das farbige **E/W/Z** der Zeile
+  tippen: nur diese Zeile oder alle Zeilen derselben Art ändern. Gibt es den Code in der neuen Art
+  schon, fragt die App, ob sie die Mengen zusammenzählen soll. Bei „Alle“ wechselt auch der Modus
+  oben mit. Nach dem Senden hilft nur eine Korrektur im Hub.
 - **Zählung: einen Artikel immer in EINER Sendung fertig zählen.** Der Hub summiert Zählzeilen
   eines Artikels nur innerhalb einer Sendung; eine spätere Sendung mit demselben Artikel ersetzt
   die frühere Zählung (sonst gälte z. B. 2 statt 3 + 2).
